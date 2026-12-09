@@ -1,95 +1,121 @@
-type EventItem = {
-  name?: string
-  city: string
-  venue: string
-  address?: string
-  cityState?: string
-  date: string
-  time: string
-  description: string
-  href: string
-  status?: string
-  endsAt: string
+import { getUpcomingEvents, type DanEvent } from '@/lib/events'
+
+// "Mar 5–6, 2027" -> { month: 'Mar', days: '5–6', year: '2027' }
+const splitDate = (date: string) => {
+  const match = date.match(/^(\w+)\s+([\d–-]+),\s*(\d{4})$/)
+  return match
+    ? { month: match[1], days: match[2], year: match[3] }
+    : { month: '', days: date, year: '' }
 }
 
-const upcomingEvents: EventItem[] = [
-  // {
-  //   city: 'Fort Worth, TX',
-  //   venue: 'Lifestyle Christianity',
-  //   date: 'May 8–9, 2026',
-  //   time: 'Friday, May 8, 2026 8:00 AM - Saturday, May 9, 2026 11:00 PM CDT',
-  //   description:
-  //     'A two-day training focused on identity, freedom, and practical equipping for everyday life with Jesus.',
-  //   href: 'https://brushfire.com/lifestylechristianity/pl0526TX/618914/register',
-  //   status: 'Open Registration',
-  //   endsAt: '2026-05-09T23:00:00-05:00',
-  // },
-  // {
-  // //   city: 'Adel, GA',
-  // //   venue: 'Adel Church of God',
-  // //   date: 'June 26–27, 2026',
-  // //   time: 'Friday, Jun 26, 2026 8:00 AM - Saturday, Jun 27, 2026 11:59 PM EDT',
-  // //   description:
-  // //     'A two-day training focused on identity, freedom, and practical equipping for everyday life with Jesus.',
-  // //   href: 'https://brushfire.com/lifestylechristianity/pl26adel/627833/register',
-  // //   status: 'Open Registration',
-  // //   endsAt: '2026-06-27T23:59:00-04:00',
-  // // },
-  // {
-  //   city: 'Sioux Falls, SD',
-  //   venue: 'Victory Life Church',
-  //   date: 'Sep 4–5, 2026',
-  //   time: 'Friday, Sep 4, 2026 8:00 AM - Saturday, Sep 5, 2026 11:00 PM CDT',
-  //   description:
-  //     'A regional training event focused on identity, freedom, and practical everyday ministry.',
-  //   href: 'https://lifestylechristianity.brushfire.com/pl26siouxfalls/594411',
-  //   status: 'Open Registration',
-  //   endsAt: '2026-09-05T23:00:00-05:00',
-  // },
-  // {
-  //   city: 'Fort Worth, TX',
-  //   venue: 'Lifestyle Christianity Training Center',
-  //   date: 'Sep 11–12, 2026',
-  //   time: 'Friday, Sep 11, 2026 8:00 AM - Saturday, Sep 12, 2026 11:00 PM CDT',
-  //   description:
-  //     'A regional training event designed to encourage believers in identity, freedom, and everyday ministry.',
-  //   href: 'https://www.powerandlove.org/fort-worth-tx-2026',
-  //   status: 'Open Registration',
-  //   endsAt: '2026-09-12T23:00:00-05:00',
-  // },
-  {
-    name: 'SENT: With Dan Mohler',
-    city: 'Watauga, TX',
-    venue: 'Lifestyle Christianity University',
-    address: '7200 Denton Highway',
-    cityState: 'Watauga, TX 76148',
-    date: 'Dec 1–2, 2026',
-    time: 'Tuesday, Dec 1, 2026 8:00 AM - Wednesday, Dec 2, 2026 1:00 PM CST',
-    description:
-      "BLACK FRIDAY DEAL! Join Dan Mohler for SENT, Dec. 1–2, for just $19 (regularly $30)! Don't miss these two days of powerful teaching, equipping, and training to go out and share the love of Jesus. Register online or in person.",
-    href: 'https://lifestylechristianity.ticketspice.com/sent-with-dan-mohler',
-    status: 'Black Friday: $19',
-    endsAt: '2026-12-02T23:00:00-06:00',
-  },
-]
+function EventCard({ event }: { event: DanEvent }) {
+  const { month, days, year } = splitDate(event.date)
+  const venueTba = event.venue === 'Venue TBA'
+
+  return (
+    <article className="group flex h-full flex-col rounded-[2rem] border border-black/5 bg-white p-7 shadow-[0_20px_50px_rgba(0,0,0,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_rgba(0,0,0,0.12)]">
+      {/* Date block */}
+      <div className="flex w-fit items-stretch overflow-hidden whitespace-nowrap rounded-2xl bg-neutral-950 text-white">
+        <div className="flex items-center bg-amber-400 px-4 text-black">
+          <span className="text-sm font-black uppercase tracking-[0.2em]">{month}</span>
+        </div>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <span className="text-3xl font-black leading-none tracking-tight">{days}</span>
+          <span className="border-l border-white/20 pl-3 text-[11px] font-semibold leading-4 tracking-[0.16em] text-white/60">
+            FRI–SAT
+            <br />
+            {year}
+          </span>
+        </div>
+      </div>
+
+      {/* Name */}
+      <p className="mt-7 text-xs font-bold uppercase tracking-[0.24em] text-amber-600">
+        Power + Love
+      </p>
+      <h3 className="mt-2 text-3xl font-black leading-tight tracking-tight text-neutral-950">
+        {event.city}
+      </h3>
+
+      {/* Location */}
+      <div className="mt-5 flex gap-3 text-neutral-600">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="mt-1 h-4 w-4 shrink-0 fill-none stroke-amber-500 stroke-2"
+        >
+          <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+          <circle cx="12" cy="9.5" r="2.5" />
+        </svg>
+        <p className="text-base leading-6">
+          {venueTba ? (
+            <>
+              <span className="font-semibold text-neutral-900">Venue to be announced</span>
+              <br />
+              {event.city}
+            </>
+          ) : (
+            <>
+              <span className="font-semibold text-neutral-900">{event.venue}</span>
+              {event.address && (
+                <>
+                  <br />
+                  {event.address}
+                </>
+              )}
+              {event.cityState && (
+                <>
+                  <br />
+                  {event.cityState}
+                </>
+              )}
+            </>
+          )}
+        </p>
+      </div>
+
+      {venueTba && (
+        <p className="mt-5 rounded-2xl border border-dashed border-amber-300 bg-amber-50/60 px-4 py-3 text-sm leading-6 text-amber-800">
+          Venue details coming soon. Registration is open now.
+        </p>
+      )}
+
+      {event.kids && (
+        <p className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-amber-700">
+          <span aria-hidden="true">★</span> Includes Power + Love Kids
+        </p>
+      )}
+
+      {/* Pinned to the bottom so every card lines up */}
+      <div className="mt-auto pt-8">
+      <a
+        href={event.href}
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-6 py-4 text-sm font-bold uppercase tracking-[0.18em] text-white transition group-hover:bg-amber-400 group-hover:text-black"
+      >
+        Register Now
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+      </div>
+    </article>
+  )
+}
 
 export default function UpcomingDanEvents() {
-  const now = new Date()
-
-  const visibleEvents = upcomingEvents.filter(
-    (event) => new Date(event.endsAt) >= now
-  )
+  const visibleEvents = getUpcomingEvents()
 
   if (visibleEvents.length === 0) {
     return null
   }
 
   return (
-    <section className="bg-[#f5f1ea] py-24 text-neutral-950">
+    <section
+      id="upcoming-events"
+      className="scroll-mt-20 bg-[#f5f1ea] py-24 text-neutral-950"
+    >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-bold uppercase tracking-[0.28em] text-amber-500">
-            Upcoming Events
+            2027 Tour
           </p>
 
           <h2 className="mt-4 text-4xl font-black uppercase tracking-tight sm:text-5xl lg:text-6xl">
@@ -102,81 +128,29 @@ export default function UpcomingDanEvents() {
             Find an upcoming training event near you and join us for worship,
             identity, freedom, and practical equipping.
           </p>
-        </div>
 
-        <div className="mt-14 flex flex-wrap justify-center gap-8">
-  {visibleEvents.map((event) => (
-    <article
-      key={`${event.city}-${event.date}`}
-      className={`flex h-full w-full flex-col rounded-[2rem] border border-black/5 bg-white p-7 shadow-[0_20px_50px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1 ${visibleEvents.length === 1 ? 'max-w-2xl' : 'max-w-md lg:w-[calc(33.333%-1.5rem)]'}`}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.22em] text-amber-500">
-            {event.city}
-          </p>
-          <h3 className="mt-3 text-3xl font-bold leading-tight text-neutral-950">
-            {event.name ?? event.venue}
-          </h3>
-        </div>
-
-        {event.status && (
-          <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-700">
-            {event.status}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-8 flex-1 space-y-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-neutral-400">
-            Date
-          </p>
-          <p className="mt-2 text-xl font-semibold text-neutral-950">
-            {event.date}
+          <p className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-black/10 bg-white/70 px-5 py-2.5 text-sm font-semibold text-neutral-700">
+            <span>Every event runs Friday–Saturday</span>
+            <span aria-hidden="true" className="hidden text-amber-500 sm:inline">•</span>
+            <span>Doors 8:00 AM Friday</span>
+            <span aria-hidden="true" className="hidden text-amber-500 sm:inline">•</span>
+            <span>Final session 7:00 PM Saturday (local time)</span>
           </p>
         </div>
 
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-neutral-400">
-            Time
-          </p>
-          <p className="mt-2 text-lg font-medium text-neutral-800">
-            {event.time}
-          </p>
+        <div
+          className={`mx-auto mt-14 grid gap-6 sm:auto-rows-fr lg:gap-8 ${
+            visibleEvents.length === 1
+              ? 'max-w-xl'
+              : visibleEvents.length === 2
+                ? 'max-w-4xl sm:grid-cols-2'
+                : 'sm:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
+          {visibleEvents.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
         </div>
-
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-neutral-400">
-            Location
-          </p>
-          <p className="mt-2 text-lg font-medium leading-7 text-neutral-800">
-            {event.venue}
-            {event.address && (
-              <>
-                <br />
-                {event.address}
-              </>
-            )}
-            {event.cityState && (
-              <>
-                <br />
-                {event.cityState}
-              </>
-            )}
-          </p>
-        </div>
-      </div>
-
-      <a
-        href={event.href}
-        className="mt-10 inline-flex items-center justify-center rounded-full bg-neutral-950 px-6 py-4 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:bg-neutral-800"
-      >
-        Register Now
-      </a>
-    </article>
-  ))}
-</div>
       </div>
     </section>
   )

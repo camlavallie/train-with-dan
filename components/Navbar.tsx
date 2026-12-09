@@ -24,7 +24,7 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 2xl:px-32">
         <div className="flex h-20 items-center justify-between">
           <Link
             href="https://powerandlove.org"

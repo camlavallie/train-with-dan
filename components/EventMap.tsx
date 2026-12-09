@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getUpcomingEvents, type DanEvent } from "@/lib/events";
 import {
   ComposableMap,
   Geographies,
@@ -10,9 +11,8 @@ import {
 
 type EventLocation = {
   title: string;
-  date: string;
   coords: [longitude: number, latitude: number];
-  link: string;
+  events: DanEvent[];
 };
 
 type MapGeography = {
@@ -22,17 +22,25 @@ type MapGeography = {
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
 
-const EVENTS: EventLocation[] = [
-  {
-    title: "Watauga, TX",
-    date: "SENT: With Dan Mohler • December 1–2, 2026 • Lifestyle Christianity University, 7200 Denton Highway",
-    coords: [-97.2547, 32.8579],
-    link: "https://lifestylechristianity.ticketspice.com/sent-with-dan-mohler",
-  },
-];
+// One pin per city; cities with more than one date (Fort Worth) list each date.
+const groupByCity = (events: DanEvent[]): EventLocation[] => {
+  const locations = new Map<string, EventLocation>();
+  for (const event of events) {
+    const existing = locations.get(event.city);
+    if (existing) existing.events.push(event);
+    else
+      locations.set(event.city, {
+        title: event.city,
+        coords: event.coords,
+        events: [event],
+      });
+  }
+  return [...locations.values()];
+};
 
 export default function EventMap() {
   const [activeEvent, setActiveEvent] = useState<EventLocation | null>(null);
+  const EVENTS = groupByCity(getUpcomingEvents());
 
   return (
     <section className="w-full bg-[#f7f1e8] py-20">
@@ -43,7 +51,7 @@ export default function EventMap() {
           </p>
 
           <p className="mx-auto mt-4 max-w-2xl text-[#6f5d4b]">
-            Join us this year as we travel across the country, equipping
+            Join us in 2027 as we travel across the country, equipping
             believers to walk in identity, love, and the power of the Gospel.
           </p>
         </div>
@@ -132,21 +140,37 @@ export default function EventMap() {
               </button>
 
               <p className="mb-2 text-xs uppercase tracking-[0.2em] text-[#9a7d56]">
-                Upcoming Event
+                {activeEvent.events.length > 1 ? "Upcoming Events" : "Upcoming Event"}
               </p>
               <h3 className="text-2xl font-semibold text-[#2b2118]">
                 {activeEvent.title}
               </h3>
-              <p className="mt-2 text-[#6f5d4b]">{activeEvent.date}</p>
-
-              <a
-                href={activeEvent.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center rounded-full bg-[#b45309] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#92400e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b45309]"
-              >
-                Register Now
-              </a>
+              <ul className="mt-4 space-y-4">
+                {activeEvent.events.map((event) => (
+                  <li
+                    key={event.id}
+                    className="border-t border-[#eadcc8] pt-4 first:border-t-0 first:pt-0"
+                  >
+                    <p className="font-semibold text-[#2b2118]">{event.date}</p>
+                    <p className="mt-1 text-sm text-[#6f5d4b]">
+                      {event.name} • {event.venue}
+                    </p>
+                    {event.kids && (
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#b45309]">
+                        Includes Power + Love Kids
+                      </p>
+                    )}
+                    <a
+                      href={event.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex items-center rounded-full bg-[#b45309] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#92400e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b45309]"
+                    >
+                      Register Now
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>

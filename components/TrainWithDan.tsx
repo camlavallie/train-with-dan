@@ -5,37 +5,12 @@ import dan4 from '@/assets/images/dan4.jpg'
 import dan5 from '@/assets/images/dan5.jpg'
 import dan6 from '@/assets/images/dan6.jpg'
 import dan7 from '@/assets/images/dan7.jpg'
+import { getActiveEvent } from '@/lib/events'
+import HeroCountdown from '@/components/HeroCountdown'
 
 type DetailCard = {
   title: string
   description: string
-}
-
-type ScheduleDay = {
-  day: string
-  items: {
-    time: string
-    title: string
-  }[]
-}
-
-type EventItem = {
-  name?: string
-  promo?: string
-  eyebrow?: string
-  heroCopy?: string
-  aboutCopy?: string
-  scheduleNote?: string
-  city: string
-  venue: string
-  date: string
-  time: string
-  description: string
-  href: string
-  status?: string
-  startsAt: string
-  endsAt: string
-  schedule: ScheduleDay[]
 }
 
 const detailCards: DetailCard[] = [
@@ -56,192 +31,120 @@ const detailCards: DetailCard[] = [
   },
 ]
 
-const defaultFridaySchedule: ScheduleDay['items'] = [
-  { time: '8:00 AM', title: 'Doors Open' },
-  { time: '9:00 AM', title: 'Session 1' },
-  { time: '11:30 AM', title: 'Lunch Break' },
-  { time: '2:00 PM', title: 'Session 2' },
-  { time: '4:00 PM', title: 'Dinner Break' },
-  { time: '7:00 PM', title: 'Session 3' },
-]
-
-const defaultSaturdaySchedule: ScheduleDay['items'] = [
-  { time: '7:00 AM', title: 'Vision Breakfast' },
-  { time: '9:30 AM', title: 'Session 1' },
-  { time: '11:30 AM', title: 'Lunch Break' },
-  { time: '2:00 PM', title: 'Session 2' },
-  { time: '4:00 PM', title: 'Dinner Break' },
-  { time: '7:00 PM', title: 'Session 3' },
-]
-
-const upcomingEvents: EventItem[] = [
-  {
-    city: 'Fort Worth, TX',
-    venue: 'Lifestyle Christianity Training Center',
-    date: 'Sep 11–12, 2026',
-    time: 'Friday, Sep 11, 2026 8:00 AM - Saturday, Sep 12, 2026 11:00 PM CDT',
-    description:
-      'A regional training event designed to encourage believers in identity, freedom, and everyday ministry.',
-    href: 'https://www.powerandlove.org/fort-worth-tx-2026',
-    status: 'Open Registration',
-    startsAt: '2026-09-11T08:00:00-05:00',
-    endsAt: '2026-09-12T23:00:00-05:00',
-    schedule: [
-      { day: 'Friday, Sep 11', items: defaultFridaySchedule },
-      { day: 'Saturday, Sep 12', items: defaultSaturdaySchedule },
-    ],
-  },
-  {
-    name: 'SENT: With Dan Mohler',
-    promo: 'Black Friday Deal: Just $19 (regularly $30)',
-    eyebrow: 'Dec 1–2 • Lifestyle Christianity University • Open to the Public',
-    heroCopy:
-      "SENT: With Dan Mohler is a university event that's open to the public, not a conference. Join Lifestyle Christianity University students for two days of teaching at our Dallas-Fort Worth training center.",
-    aboutCopy:
-      "Join us for SENT: With Dan Mohler at Lifestyle Christianity University, our Dallas-Fort Worth training center (7200 Denton Highway, Watauga, TX 76148), on Dec 1–2, 2026. You'll be joining our students for two days of class. Black Friday Deal: Just $19 (regularly $30). Attend in person or online.",
-    scheduleNote:
-      'Doors open at 8:00 AM both days. Please arrive by 9:00 AM. Doors close when teaching begins at 9:15 AM. Schedule subject to change.',
-    city: 'Watauga, TX',
-    venue: 'Lifestyle Christianity University (7200 Denton Highway, Watauga, TX 76148)',
-    date: 'Dec 1–2, 2026',
-    time: 'Tuesday, Dec 1, 2026 8:00 AM - Wednesday, Dec 2, 2026 CST',
-    description:
-      "Don't miss these two days of powerful teaching, equipping, and training to go out and share the love of Jesus.",
-    href: 'https://lifestylechristianity.ticketspice.com/sent-with-dan-mohler',
-    status: 'Open Registration',
-    startsAt: '2026-12-01T08:00:00-06:00',
-    endsAt: '2026-12-02T23:00:00-06:00',
-    schedule: [
-      {
-        day: 'Tuesday, Dec 1',
-        items: [
-          { time: '8:00 AM', title: 'Doors Open' },
-          { time: '8:30 AM', title: 'Worship' },
-          { time: '9:15 AM', title: 'Session 1 with Dan Mohler' },
-          { time: '11:00 AM', title: 'Love in Action' },
-          { time: '6:30 PM', title: 'Encounter Night' },
-        ],
-      },
-      {
-        day: 'Wednesday, Dec 2',
-        items: [
-          { time: '8:00 AM', title: 'Doors Open' },
-          { time: '8:30 AM', title: 'Worship' },
-          { time: '9:15 AM', title: 'Session 2 with Todd White' },
-          { time: '11:00 AM', title: 'Lunch & Presentation' },
-          { time: '1:30 PM', title: 'Worship Academy (Optional)' },
-        ],
-      },
-    ],
-  },
-]
-
-const beforeYouCome = [
-  'Guests must be 18+. Prospective students who are 16 or 17 must attend with a parent or guardian.',
-  'Children under 16 are not permitted on campus.',
-]
-
 const galleryImages: StaticImageData[] = [dan1, dan3, dan4, dan5, dan6, dan7]
-
-const getActiveEvent = () => {
-  const now = new Date()
-
-  return (
-    upcomingEvents
-      .filter((event) => new Date(event.endsAt) > now)
-      .sort(
-        (a, b) =>
-          new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()
-      )[0] ?? upcomingEvents[upcomingEvents.length - 1]
-  )
-}
 
 export default function TrainWithDan() {
   const activeEvent = getActiveEvent()
 
   return (
     <main className="bg-black text-white">
-      <section className="relative isolate min-h-[92svh] overflow-hidden">
-        <div className="absolute inset-0 bg-black">
-          <div className="absolute inset-0 md:hidden">
-            <Image
-              src={dan1}
-              alt="Dan Mohler event"
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 0vw"
-              className="object-cover object-center opacity-45"
-            />
-          </div>
-
-          <div className="absolute inset-0 hidden md:block">
-            <div className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2">
-              <iframe
-                className="pointer-events-none h-full w-full"
-                src="https://www.youtube.com/embed/UH36_g5ZiSc?start=1436&autoplay=1&mute=1&controls=0&loop=1&playlist=UH36_g5ZiSc&playsinline=1&modestbranding=1&rel=0"
-                title="Train With Dan background video"
-                allow="autoplay; encrypted-media"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </div>
-          </div>
+      <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-black">
+        {/* Background video (poster image for reduced-motion users and while loading) */}
+        <div className="absolute inset-0 -z-10 bg-[url('/videos/trainwithdan-hero-poster.jpg')] bg-cover bg-[position:60%_center]">
+          <video
+            className="h-full w-full object-cover object-[60%_center] motion-reduce:hidden"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster="/videos/trainwithdan-hero-poster.jpg"
+            aria-hidden="true"
+          >
+            <source src="/videos/trainwithdan-hero.mp4" type="video/mp4" />
+          </video>
+          {/* Readability + warmth overlays */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/5 to-black/25" />
+          {/* Extra shade on phones, where centered text sits over the busiest part of the video */}
+          <div className="absolute inset-0 bg-black/30 md:hidden" />
         </div>
 
-        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/1 to-black" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/10" />
-
-        <div className="relative mx-auto flex min-h-[92svh] max-w-7xl items-center justify-center px-6 pb-16 pt-28 sm:px-8 lg:px-12">
-          <div className="max-w-5xl text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-amber-300/90 sm:text-xs">
-              {activeEvent.eyebrow ?? <>{activeEvent.city} • Two-Day Training Event</>}
+        <div className="relative w-full px-6 pb-14 pt-32 text-center sm:px-10 sm:pb-20 md:text-left lg:px-16 lg:pb-24 xl:px-24 2xl:px-32">
+          <div className="mx-auto max-w-3xl md:mx-0">
+            <p className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/30 bg-black/40 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-200 backdrop-blur-md sm:text-xs sm:tracking-[0.28em]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75 motion-reduce:hidden" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
+              </span>
+              Next Up • {activeEvent.name}
             </p>
 
-            <h1 className="mt-6 text-5xl font-black uppercase leading-[0.9] tracking-tight text-white drop-shadow-[0_8px_30px_rgba(0,0,0,0.55)] sm:text-6xl lg:text-7xl xl:text-[5.75rem]">
+            <h1 className="mt-6 text-[3.4rem] font-black uppercase leading-[0.88] tracking-[-0.03em] text-white sm:text-7xl lg:text-[5.5rem] xl:text-[6.25rem]">
               Train with
               <br />
-              Dan Mohler
+              <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-orange-500 bg-clip-text text-transparent sm:whitespace-nowrap">
+                Dan Mohler
+              </span>
             </h1>
 
-            {activeEvent.promo && (
-              <p className="mx-auto mt-6 inline-flex rounded-full bg-amber-300 px-5 py-2 text-xs font-black uppercase tracking-[0.2em] text-black sm:text-sm">
-                {activeEvent.promo}
-              </p>
-            )}
-
-            <p className="mx-auto mt-6 max-w-3xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8 lg:text-xl">
-              {activeEvent.heroCopy ? (
-                activeEvent.heroCopy
-              ) : activeEvent.name ? (
-                <>
-                  Join Dan Mohler for {activeEvent.name}, {activeEvent.date}, in{' '}
-                  {activeEvent.city}. {activeEvent.description}
-                </>
-              ) : (
-                <>
-                  Freedom and knowing who you are in Christ is just the
-                  beginning. Join us in {activeEvent.city} for two days of
-                  worship, identity, practical teaching, and activation for
-                  everyday life with Jesus.
-                </>
-              )}
+            <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-white/80 md:mx-0 sm:text-lg sm:leading-8">
+              Freedom and knowing who you are in Christ is just the beginning.
+              Two days of worship, identity, practical teaching, and activation
+              for everyday life with Jesus.
             </p>
 
-            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-              <a
-                href={activeEvent.href}
-                className="inline-flex min-w-[220px] items-center justify-center rounded-full bg-white px-7 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-black transition hover:bg-neutral-200"
-              >
-                Register Now
-              </a>
-              <a
-                href="#event-info"
-                className="inline-flex min-w-[220px] items-center justify-center rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:bg-white/10"
-              >
-                Training Info
-              </a>
+            {/* Event facts */}
+            <dl className="mx-auto mt-8 grid max-w-2xl md:mx-0 grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 backdrop-blur-md sm:grid-cols-3">
+              <div className="bg-black/55 px-5 py-4">
+                <dt className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-300/90">
+                  When
+                </dt>
+                <dd className="mt-1 text-base font-bold text-white sm:text-lg">
+                  {activeEvent.date}
+                </dd>
+              </div>
+              <div className="bg-black/55 px-5 py-4">
+                <dt className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-300/90">
+                  Where
+                </dt>
+                <dd className="mt-1 text-base font-bold text-white sm:text-lg">
+                  {activeEvent.city}
+                </dd>
+              </div>
+              <div className="col-span-2 bg-black/55 px-5 py-4 sm:col-span-1">
+                <dt className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-300/90">
+                  {activeEvent.kids ? 'For the family' : 'Venue'}
+                </dt>
+                <dd className="mt-1 text-base font-bold text-white sm:text-lg">
+                  {activeEvent.kids ? 'Power + Love Kids' : activeEvent.venue}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-8 flex flex-col items-center gap-6 md:items-start lg:flex-row lg:items-center lg:gap-8">
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
+                <a
+                  href={activeEvent.href}
+                  className="group inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-amber-400 px-8 py-4 text-sm font-black uppercase tracking-[0.18em] text-black transition hover:-translate-y-0.5 hover:bg-amber-300"
+                >
+                  Register Now
+                  <span aria-hidden="true" className="transition group-hover:translate-x-1">
+                    &rarr;
+                  </span>
+                </a>
+                <a
+                  href="#upcoming-events"
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-8 py-4 text-sm font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md transition hover:bg-white/15"
+                >
+                  All 2027 Dates
+                </a>
+              </div>
+
+              <HeroCountdown startsAt={activeEvent.startsAt} />
             </div>
           </div>
         </div>
+
+        <a
+          href="#event-info"
+          aria-label="Scroll to event info"
+          className="absolute bottom-6 right-6 hidden h-12 w-12 items-center justify-center rounded-full border border-white/20 text-white/70 transition hover:border-amber-300 hover:text-amber-300 sm:flex lg:right-12"
+        >
+          <span className="animate-bounce motion-reduce:animate-none" aria-hidden="true">
+            &darr;
+          </span>
+        </a>
       </section>
 
       <section className="border-y border-white/10 bg-neutral-950/70">
@@ -303,15 +206,23 @@ export default function TrainWithDan() {
                 awaken, and equip believers through Christ-centered teaching and
                 worship.
               </p>
-              {activeEvent.aboutCopy ? (
-                <p>{activeEvent.aboutCopy}</p>
-              ) : (
               <p>
-                Join us{activeEvent.name ? <> for {activeEvent.name}</> : null} at{' '}
-                {activeEvent.venue} in {activeEvent.city} on {activeEvent.date}.
-                {activeEvent.promo ? <> {activeEvent.promo}. Register online or in person.</> : null}
+                Join us for {activeEvent.name}
+                {activeEvent.venue === 'Venue TBA' ? (
+                  <> in {activeEvent.city} (venue to be announced)</>
+                ) : (
+                  <>
+                    {' '}at {activeEvent.venue}
+                    {activeEvent.address ? <>, {activeEvent.address}</> : null}
+                    {activeEvent.cityState ? <>, {activeEvent.cityState}</> : null}
+                  </>
+                )}
+                , on{' '}
+                {activeEvent.date}.
+                {activeEvent.kids ? (
+                  <> Bring the whole family: Power + Love Kids runs alongside the main event for ages 0–12.</>
+                ) : null}
               </p>
-              )}
               <p>
                 Come ready to be refreshed, challenged, and called higher in
                 your walk with Jesus.
@@ -358,11 +269,9 @@ export default function TrainWithDan() {
             A simple rhythm of worship, teaching, and response across two days
             in {activeEvent.city}.
           </p>
-          {activeEvent.scheduleNote && (
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-white/55 sm:text-base">
-              {activeEvent.scheduleNote}
-            </p>
-          )}
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-white/55 sm:text-base">
+            Doors reopen 15 minutes before each afternoon session and 30 minutes before each evening session. Schedule subject to change.
+          </p>
         </div>
 
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
@@ -402,34 +311,6 @@ export default function TrainWithDan() {
           ))}
         </div>
 
-        <div className="mx-auto mt-10 max-w-3xl rounded-[2rem] border border-amber-300/25 bg-amber-300/[0.06] p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.32em] text-amber-300/90">
-            Before You Come
-          </p>
-          <ul className="mt-5 space-y-3 text-base leading-7 text-white/80 sm:text-lg">
-            {beforeYouCome.map((note) => (
-              <li key={note} className="flex gap-3">
-                <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-                <span>{note}</span>
-              </li>
-            ))}
-            <li className="flex gap-3">
-              <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-              <span>
-                Read our{' '}
-                <a
-                  href="https://go.lifestylechristianity.com/guest_guidelines"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-amber-300 underline underline-offset-4 hover:text-amber-200"
-                >
-                  Guest Guidelines
-                </a>
-                .
-              </span>
-            </li>
-          </ul>
-        </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-6 pb-8 sm:px-8 lg:px-12 lg:pb-12">
@@ -481,7 +362,8 @@ export default function TrainWithDan() {
         </h2>
 
         <p className="mx-auto mt-6 max-w-3xl text-base leading-7 text-white/72 sm:text-lg sm:leading-8">
-          Make plans to be in the room at {activeEvent.venue} for{' '}
+          Make plans to be in the room
+          {activeEvent.venue === 'Venue TBA' ? <> in {activeEvent.city}</> : <> at {activeEvent.venue}</>} for{' '}
           {activeEvent.date}, centered on identity, freedom, worship, and
           practical equipping.
         </p>
