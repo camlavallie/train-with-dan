@@ -115,7 +115,7 @@ export default function UpcomingDanEvents() {
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-bold uppercase tracking-[0.28em] text-amber-500">
-            2027 Tour
+            2027 Training Events
           </p>
 
           <h2 className="mt-4 text-4xl font-black uppercase tracking-tight sm:text-5xl lg:text-6xl">
